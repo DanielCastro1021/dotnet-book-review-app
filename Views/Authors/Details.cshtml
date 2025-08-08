@@ -1,0 +1,165 @@
+@model dotnet_book_review_app.Models.Author
+
+@{
+    ViewData["Title"] = Model.FullName;
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Authors</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.FullName</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h2 class="mb-0">
+                        <i class="fas fa-user me-2"></i>
+                        @Model.FullName
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-sm-6">
+                            <strong>First Name:</strong><br>
+                            <span class="text-muted">@Model.FirstName</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <strong>Last Name:</strong><br>
+                            <span class="text-muted">@Model.LastName</span>
+                        </div>
+                    </div>
+
+                    @if (Model.BirthDate.HasValue)
+                    {
+                        <div class="row mb-3">
+                            <div class="col-sm-6">
+                                <strong>Birth Date:</strong><br>
+                                <span class="text-muted">
+                                    <i class="fas fa-birthday-cake me-1"></i>
+                                    @Model.BirthDate.Value.ToString("MMMM dd, yyyy")
+                                </span>
+                            </div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.Biography))
+                    {
+                        <div class="mb-3">
+                            <strong>Biography:</strong>
+                            <p class="mt-2">@Model.Biography</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Books Section -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-book me-2"></i>
+                        Books by @Model.FirstName (@Model.Books.Count)
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.Books.Any())
+                    {
+                        <div class="row">
+                            @foreach (var book in Model.Books.OrderByDescending(b => b.PublishedDate))
+                            {
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-left-primary">
+                                        <div class="card-body">
+                                            <h6 class="card-title">@book.Title</h6>
+                                            <p class="card-text">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar me-1"></i>
+                                                    Published: @book.PublishedDate.ToString("MMM yyyy")
+                                                </small>
+                                            </p>
+                                            @if (!string.IsNullOrEmpty(book.Description))
+                                            {
+                                                <p class="card-text">
+                                                    @(book.Description.Length > 100 ? book.Description.Substring(0, 100) + "..." : book.Description)
+                                                </p>
+                                            }
+                                            <div class="mt-2">
+                                                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn btn-sm btn-outline-primary">
+                                                    View Book
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">@Model.FirstName hasn't published any books yet.</p>
+                        <div class="text-center">
+                            <a asp-controller="Books" asp-action="Create" class="btn btn-outline-primary">
+                                <i class="fas fa-plus me-1"></i>
+                                Add a Book for @Model.FirstName
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Sidebar -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-2"></i>
+                            Edit Author
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                            <i class="fas fa-trash me-2"></i>
+                            Delete Author
+                        </a>
+                        <hr>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Back to Authors
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Card -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h3 class="text-primary">@Model.Books.Count</h3>
+                            <p class="mb-0">Books</p>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="text-success">@Model.Books.Sum(b => b.Reviews.Count)</h3>
+                            <p class="mb-0">Total Reviews</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-left-primary {
+        border-left: 4px solid #007bff;
+    }
+</style>

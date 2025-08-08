@@ -1,0 +1,165 @@
+@model dotnet_book_review_app.Models.Category
+
+@{
+    ViewData["Title"] = "Category Details";
+    var categoryBooks = ViewBag.CategoryBooks as List<dotnet_book_review_app.Models.Book>;
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">Categories</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-tag me-2"></i>
+                        @Model.Name
+                    </h3>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <h5>Description</h5>
+                        <p class="text-muted">@Model.Description</p>
+                    }
+                    else
+                    {
+                        <p class="text-muted fst-italic">No description available</p>
+                    }
+
+                    <div class="mt-4">
+                        <h6>Statistics</h6>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-book me-2 text-success"></i>
+                                <strong>@(categoryBooks?.Count ?? 0)</strong> books in this category
+                            </li>
+                            @if (categoryBooks?.Any() == true)
+                            {
+                                var totalReviews = categoryBooks.Sum(b => b.Reviews?.Count ?? 0);
+                                <li class="mb-2">
+                                    <i class="fas fa-star me-2 text-warning"></i>
+                                    <strong>@totalReviews</strong> total reviews
+                                </li>
+                                @if (totalReviews > 0)
+                                {
+                                    var avgRating = categoryBooks
+                                        .Where(b => b.Reviews?.Any() == true)
+                                        .SelectMany(b => b.Reviews!)
+                                        .Average(r => r.Rating);
+                                    <li class="mb-2">
+                                        <i class="fas fa-chart-line me-2 text-info"></i>
+                                        Average rating: <strong>@avgRating.ToString("F1")/5</strong>
+                                    </li>
+                                }
+                            }
+                        </ul>
+                    </div>
+
+                    <div class="mt-4">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary me-2">
+                            <i class="fas fa-edit me-1"></i>
+                            Edit Category
+                        </a>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>
+                            Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-books me-2"></i>
+                        Books in this Category
+                        @if (categoryBooks?.Any() == true)
+                        {
+                            <span class="badge bg-secondary ms-2">@categoryBooks.Count</span>
+                        }
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (categoryBooks?.Any() == true)
+                    {
+                        <div class="row">
+                            @foreach (var book in categoryBooks)
+                            {
+                                <div class="col-md-6 mb-3">
+                                    <div class="card h-100">
+                                        <div class="card-body">
+                                            <h6 class="card-title">
+                                                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" 
+                                                   class="text-decoration-none">
+                                                    @book.Title
+                                                </a>
+                                            </h6>
+                                            @if (book.Author != null)
+                                            {
+                                                <p class="card-text">
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-user me-1"></i>
+                                                        by <a asp-controller="Authors" asp-action="Details" asp-route-id="@book.Author.Id" 
+                                                              class="text-decoration-none">@book.Author.FullName</a>
+                                                    </small>
+                                                </p>
+                                            }
+                                            @if (!string.IsNullOrEmpty(book.Description))
+                                            {
+                                                <p class="card-text">
+                                                    <small>@(book.Description.Length > 100 ? book.Description.Substring(0, 100) + "..." : book.Description)</small>
+                                                </p>
+                                            }
+                                            <div class="mt-2">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-calendar me-1"></i>
+                                                    Published: @book.PublishedDate.ToString("MMM yyyy")
+                                                </small>
+                                                @if (book.Reviews?.Any() == true)
+                                                {
+                                                    <span class="badge bg-warning text-dark ms-2">
+                                                        <i class="fas fa-star me-1"></i>
+                                                        @book.Reviews.Average(r => r.Rating).ToString("F1")/5
+                                                        (@book.Reviews.Count)
+                                                    </span>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="card-footer bg-transparent">
+                                            <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye me-1"></i>
+                                                View Details
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No Books in This Category</h5>
+                            <p class="text-muted mb-3">This category doesn't have any books yet.</p>
+                            <a asp-controller="Books" asp-action="Create" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>
+                                Add First Book
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

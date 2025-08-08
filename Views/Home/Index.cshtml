@@ -1,0 +1,303 @@
+﻿@{
+    ViewData["Title"] = "Welcome to Book Review App";
+    var recentBooks = ViewBag.RecentBooks as List<dotnet_book_review_app.Models.Book>;
+    var featuredBooks = ViewBag.FeaturedBooks as List<dotnet_book_review_app.Models.Book>;
+}
+
+<!-- Hero Section -->
+<div class="hero-section bg-primary text-white py-5 mb-5 rounded">
+    <div class="container text-center">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-3">
+                    <i class="fas fa-book-reader me-3"></i>
+                    Welcome to Book Review App
+                </h1>
+                <p class="lead mb-4">
+                    Discover, review, and organize your favorite books. Join our community of book lovers
+                    and share your reading experiences with the world.
+                </p>
+                <div class="d-flex justify-content-center flex-wrap gap-3">
+                    <a asp-controller="Books" asp-action="Index" class="btn btn-light btn-lg">
+                        <i class="fas fa-book me-2"></i>
+                        Browse Books
+                    </a>
+                    <a asp-controller="Books" asp-action="Create" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-plus me-2"></i>
+                        Add a Book
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-4 mt-lg-0">
+                <div class="text-center">
+                    <i class="fas fa-books fa-10x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="row mb-5">
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card text-center h-100 shadow-sm border-primary">
+            <div class="card-body">
+                <i class="fas fa-book fa-3x text-primary mb-3"></i>
+                <h2 class="fw-bold text-primary">@ViewBag.TotalBooks</h2>
+                <p class="card-text">Books in Library</p>
+                <a asp-controller="Books" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                    View All Books
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card text-center h-100 shadow-sm border-info">
+            <div class="card-body">
+                <i class="fas fa-users fa-3x text-info mb-3"></i>
+                <h2 class="fw-bold text-info">@ViewBag.TotalAuthors</h2>
+                <p class="card-text">Authors Featured</p>
+                <a asp-controller="Authors" asp-action="Index" class="btn btn-outline-info btn-sm">
+                    Meet Authors
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card text-center h-100 shadow-sm border-success">
+            <div class="card-body">
+                <i class="fas fa-tags fa-3x text-success mb-3"></i>
+                <h2 class="fw-bold text-success">@ViewBag.TotalCategories</h2>
+                <p class="card-text">Book Categories</p>
+                <a asp-controller="Categories" asp-action="Index" class="btn btn-outline-success btn-sm">
+                    Browse Categories
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card text-center h-100 shadow-sm border-warning">
+            <div class="card-body">
+                <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                <h2 class="fw-bold text-warning">@ViewBag.TotalReviews</h2>
+                <p class="card-text">User Reviews</p>
+                <a href="#reviews-section" class="btn btn-outline-warning btn-sm">
+                    Read Reviews
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Books Section -->
+@if (featuredBooks?.Any() == true)
+{
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3">
+                <i class="fas fa-trophy me-2 text-warning"></i>
+                Top Rated Books
+            </h2>
+            <a asp-controller="Books" asp-action="Index" class="btn btn-outline-primary">
+                View All <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row">
+            @foreach (var book in featuredBooks)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm hover-shadow">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title">
+                                    <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id"
+                                        class="text-decoration-none text-dark">
+                                        @book.Title
+                                    </a>
+                                </h5>
+                                @if (book.Reviews?.Any() == true)
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fas fa-star me-1"></i>
+                                        @book.Reviews.Average(r => r.Rating).ToString("F1")
+                                    </span>
+                                }
+                            </div>
+                            @if (book.Author != null)
+                            {
+                                <p class="card-text text-muted mb-2">
+                                    <i class="fas fa-user me-1"></i>
+                                    by <a asp-controller="Authors" asp-action="Details" asp-route-id="@book.Author.Id"
+                                        class="text-decoration-none">@book.Author.FullName</a>
+                                </p>
+                            }
+                            @if (book.Category != null)
+                            {
+                                <span class="badge bg-light text-dark mb-2">
+                                    <i class="fas fa-tag me-1"></i>
+                                    @book.Category.Name
+                                </span>
+                            }
+                            @if (!string.IsNullOrEmpty(book.Description))
+                            {
+                                <p class="card-text small">
+                                    @(book.Description.Length > 100 ? book.Description.Substring(0, 100) + "..." : book.Description)
+                                </p>
+                            }
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-comments me-1"></i>
+                                    @(book.Reviews?.Count ?? 0) review(s)
+                                </small>
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id"
+                                    class="btn btn-primary btn-sm">
+                                    Read More
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<!-- Recent Books Section -->
+@if (recentBooks?.Any() == true)
+{
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3">
+                <i class="fas fa-clock me-2 text-info"></i>
+                Recently Added Books
+            </h2>
+            <a asp-controller="Books" asp-action="Index" class="btn btn-outline-primary">
+                View All <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row">
+            @foreach (var book in recentBooks)
+            {
+                <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+                    <div class="card h-100 shadow-sm hover-shadow">
+                        <div class="card-body p-3 text-center">
+                            <h6 class="card-title small">
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id"
+                                    class="text-decoration-none text-dark">
+                                    @book.Title
+                                </a>
+                            </h6>
+                            @if (book.Author != null)
+                            {
+                                <p class="card-text small text-muted mb-2">
+                                    @book.Author.FullName
+                                </p>
+                            }
+                            <small class="text-muted">
+                                @book.PublishedDate.ToString("MMM yyyy")
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<!-- Call to Action Section -->
+<div class="bg-light rounded p-5 text-center mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <h2 class="mb-4">
+                <i class="fas fa-heart me-2 text-danger"></i>
+                Join Our Reading Community
+            </h2>
+            <p class="lead mb-4">
+                Share your favorite books, discover new authors, and connect with fellow book enthusiasts.
+                Your next great read is just a click away!
+            </p>
+            <div class="d-flex justify-content-center flex-wrap gap-3">
+                <a asp-controller="Books" asp-action="Create" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus me-2"></i>
+                    Add Your First Book
+                </a>
+                <a asp-controller="Authors" asp-action="Create" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Add an Author
+                </a>
+                <a asp-controller="Categories" asp-action="Create" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-tags me-2"></i>
+                    Create Category
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row mb-5">
+    <div class="col-lg-4 mb-4">
+        <div class="text-center">
+            <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                style="width: 80px; height: 80px;">
+                <i class="fas fa-search fa-2x text-white"></i>
+            </div>
+            <h4>Discover Books</h4>
+            <p class="text-muted">
+                Browse through our extensive collection of books across various genres and find your next favorite read.
+            </p>
+        </div>
+    </div>
+    <div class="col-lg-4 mb-4">
+        <div class="text-center">
+            <div class="bg-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                style="width: 80px; height: 80px;">
+                <i class="fas fa-star fa-2x text-white"></i>
+            </div>
+            <h4>Rate & Review</h4>
+            <p class="text-muted">
+                Share your thoughts and help other readers discover great books through your honest reviews and ratings.
+            </p>
+        </div>
+    </div>
+    <div class="col-lg-4 mb-4">
+        <div class="text-center">
+            <div class="bg-info rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                style="width: 80px; height: 80px;">
+                <i class="fas fa-users fa-2x text-white"></i>
+            </div>
+            <h4>Connect & Share</h4>
+            <p class="text-muted">
+                Connect with authors and fellow readers, and build a community around your shared love of books.
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .hover-shadow:hover {
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        .fa-10x {
+            font-size: 8rem;
+        }
+
+        .card {
+            transition: all 0.3s ease;
+        }
+
+        .btn {
+            transition: all 0.3s ease;
+        }
+    </style>
+}

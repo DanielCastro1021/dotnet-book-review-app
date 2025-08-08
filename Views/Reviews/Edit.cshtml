@@ -1,0 +1,219 @@
+@model dotnet_book_review_app.Models.Review
+
+@{
+    ViewData["Title"] = "Edit Review";
+    var book = ViewBag.Book as dotnet_book_review_app.Models.Book;
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Books" asp-action="Index">Books</a></li>
+            @if (book != null)
+            {
+                <li class="breadcrumb-item"><a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id">@book.Title</a></li>
+            }
+            <li class="breadcrumb-item active" aria-current="page">Edit Review</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="mb-0">
+                        <i class="fas fa-edit me-2"></i>
+                        Edit Your Review
+                    </h3>
+                </div>
+                <div class="card-body">
+                    @if (book != null)
+                    {
+                        <!-- Book Info -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <h5 class="card-title mb-1">@book.Title</h5>
+                                        @if (book.Author != null)
+                                        {
+                                            <p class="text-muted mb-1">
+                                                <i class="fas fa-user me-1"></i>
+                                                by @book.Author.FullName
+                                            </p>
+                                        }
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            Originally reviewed: @Model.CreatedDate.ToString("MMM dd, yyyy")
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Review Form -->
+                    <form asp-action="Edit" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                        
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="BookId" />
+                        
+                        <!-- Rating -->
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-star me-1 text-warning"></i>
+                                Rating <span class="text-danger">*</span>
+                            </label>
+                            <div class="rating-container">
+                                <div class="star-rating mb-2">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <input type="radio" id="star@(i)" name="Rating" value="@i" 
+                                               class="d-none" @(Model.Rating == i ? "checked" : "") />
+                                        <label for="star@(i)" class="star-label @(Model.Rating >= i ? "selected" : "")">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+                                    }
+                                </div>
+                                <div class="rating-text text-muted small">
+                                    <span id="rating-description">
+                                        @(Model.Rating switch 
+                                        {
+                                            1 => "Poor - Didn't like it at all",
+                                            2 => "Fair - It was okay, but not great", 
+                                            3 => "Good - Liked it, would recommend",
+                                            4 => "Very Good - Really enjoyed it",
+                                            5 => "Excellent - Absolutely loved it!",
+                                            _ => "Click stars to rate this book"
+                                        })
+                                    </span>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Rating" class="text-danger"></span>
+                        </div>
+
+                        <!-- Review Content -->
+                        <div class="mb-4">
+                            <label asp-for="Content" class="form-label">
+                                <i class="fas fa-comment me-1"></i>
+                                Your Review <span class="text-danger">*</span>
+                            </label>
+                            <textarea asp-for="Content" class="form-control" rows="6"></textarea>
+                            <span asp-validation-for="Content" class="text-danger"></span>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Update your review to reflect your current thoughts about this book
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info" role="alert">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Editing Your Review
+                            </h6>
+                            <p class="mb-0 small">
+                                You can update both your rating and review text. Your changes will be visible to other readers immediately after saving.
+                            </p>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                @if (book != null)
+                                {
+                                    <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id" class="btn btn-outline-secondary me-2">
+                                        <i class="fas fa-arrow-left me-1"></i>
+                                        Back to Book
+                                    </a>
+                                }
+                                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                                    <i class="fas fa-trash me-1"></i>
+                                    Delete Review
+                                </a>
+                            </div>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save me-2"></i>
+                                Update Review
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            const ratingDescriptions = {
+                1: "Poor - Didn't like it at all",
+                2: "Fair - It was okay, but not great",
+                3: "Good - Liked it, would recommend",
+                4: "Very Good - Really enjoyed it",
+                5: "Excellent - Absolutely loved it!"
+            };
+
+            $('.star-rating input[type="radio"]').change(function() {
+                const rating = $(this).val();
+                const description = ratingDescriptions[rating];
+                $('#rating-description').text(description);
+                
+                // Update star appearance
+                $('.star-label').removeClass('selected');
+                for (let i = 1; i <= rating; i++) {
+                    $('label[for="star' + i + '"]').addClass('selected');
+                }
+            });
+
+            // Handle hover effects
+            $('.star-label').hover(
+                function() {
+                    const starValue = $(this).attr('for').replace('star', '');
+                    $('.star-label').removeClass('hover');
+                    for (let i = 1; i <= starValue; i++) {
+                        $('label[for="star' + i + '"]').addClass('hover');
+                    }
+                },
+                function() {
+                    $('.star-label').removeClass('hover');
+                }
+            );
+        });
+    </script>
+}
+
+@section Styles {
+    <style>
+        .star-rating {
+            font-size: 2rem;
+        }
+        
+        .star-label {
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+            margin-right: 5px;
+        }
+        
+        .star-label:hover,
+        .star-label.hover {
+            color: #ffc107 !important;
+        }
+        
+        .star-label.selected {
+            color: #ffc107;
+        }
+        
+        .rating-container {
+            padding: 1rem;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            background-color: #f8f9fa;
+        }
+    </style>
+}

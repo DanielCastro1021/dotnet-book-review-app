@@ -1,0 +1,238 @@
+@model dotnet_book_review_app.Models.Review
+
+@{
+    ViewData["Title"] = "Write Review";
+    var book = ViewBag.Book as dotnet_book_review_app.Models.Book;
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Books" asp-action="Index">Books</a></li>
+            @if (book != null)
+            {
+                <li class="breadcrumb-item"><a asp-controller="Books" asp-action="Details"
+                        asp-route-id="@book.Id">@book.Title</a></li>
+            }
+            <li class="breadcrumb-item active" aria-current="page">Write Review</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        <i class="fas fa-star me-2"></i>
+                        Write a Review
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <!-- Book Info -->
+                    @if (book != null)
+                    {
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <h5 class="card-title mb-1">@book.Title</h5>
+                                        @if (book.Author != null)
+                                        {
+                                            <p class="text-muted mb-1">
+                                                <i class="fas fa-user me-1"></i>
+                                                by @book.Author.FullName
+                                            </p>
+                                        }
+                                        @if (book.Category != null)
+                                        {
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-tag me-1"></i>
+                                                @book.Category.Name
+                                            </span>
+                                        }
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        @if (book.Reviews?.Any() == true)
+                                        {
+                                            <div class="text-muted">
+                                                <i class="fas fa-star text-warning me-1"></i>
+                                                @book.Reviews.Average(r => r.Rating).ToString("F1")/5
+                                                <br>
+                                                <small>(@book.Reviews.Count review(s))</small>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="text-muted">
+                                                <i class="fas fa-star-o me-1"></i>
+                                                No reviews yet
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Review Form -->
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <input type="hidden" asp-for="BookId" />
+
+                        <!-- Rating -->
+                        <div class="mb-4">
+                            <label class="form-label">
+                                <i class="fas fa-star me-1 text-warning"></i>
+                                Rating <span class="text-danger">*</span>
+                            </label>
+                            <div class="rating-container">
+                                <div class="star-rating mb-2">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <input type="radio" id="star@(i)" name="Rating" value="@i" class="d-none" />
+                                        <label for="star@(i)" class="star-label">
+                                            <i class="fas fa-star"></i>
+                                        </label>
+                                    }
+                                </div>
+                                <div class="rating-text text-muted small">
+                                    <span id="rating-description">Click stars to rate this book</span>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Rating" class="text-danger"></span>
+                        </div>
+
+                        <!-- Review Content -->
+                        <div class="mb-4">
+                            <label asp-for="Content" class="form-label">
+                                <i class="fas fa-comment me-1"></i>
+                                Your Review <span class="text-danger">*</span>
+                            </label>
+                            <textarea asp-for="Content" class="form-control" rows="6"
+                                placeholder="Share your thoughts about this book. What did you like? What didn't work for you? Would you recommend it to others?"></textarea>
+                            <span asp-validation-for="Content" class="text-danger"></span>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Write a helpful review for other readers (minimum 10 characters, maximum 1000
+                                characters)
+                            </div>
+                        </div>
+
+                        <!-- Review Guidelines -->
+                        <div class="alert alert-info" role="alert">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-lightbulb me-2"></i>
+                                Review Guidelines
+                            </h6>
+                            <ul class="mb-0 small">
+                                <li>Be honest and constructive in your feedback</li>
+                                <li>Focus on the book's content, style, and your reading experience</li>
+                                <li>Avoid major spoilers without warning</li>
+                                <li>Be respectful to the author and other readers</li>
+                                <li>Your review will help other readers discover great books!</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            @if (book != null)
+                            {
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@book.Id"
+                                    class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-1"></i>
+                                    Back to Book
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Books" asp-action="Index" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-1"></i>
+                                    Back to Books
+                                </a>
+                            }
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                Submit Review
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+            const ratingDescriptions = {
+                1: "Poor - Didn't like it at all",
+                2: "Fair - It was okay, but not great",
+                3: "Good - Liked it, would recommend",
+                4: "Very Good - Really enjoyed it",
+                5: "Excellent - Absolutely loved it!"
+            };
+
+            $('.star-rating input[type="radio"]').change(function () {
+                const rating = $(this).val();
+                const description = ratingDescriptions[rating];
+                $('#rating-description').text(description);
+
+                // Update star appearance
+                $('.star-label').removeClass('selected');
+                for (let i = 1; i <= rating; i++) {
+                    $('label[for="star' + i + '"]').addClass('selected');
+                }
+            });
+
+            // Handle hover effects
+            $('.star-label').hover(
+                function () {
+                    const starValue = $(this).attr('for').replace('star', '');
+                    $('.star-label').removeClass('hover');
+                    for (let i = 1; i <= starValue; i++) {
+                        $('label[for="star' + i + '"]').addClass('hover');
+                    }
+                },
+                function () {
+                    $('.star-label').removeClass('hover');
+                }
+            );
+        });
+    </script>
+}
+
+@section Styles {
+    <style>
+        .star-rating {
+            font-size: 2rem;
+        }
+
+        .star-label {
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+            margin-right: 5px;
+        }
+
+        .star-label:hover,
+        .star-label.hover {
+            color: #ffc107 !important;
+        }
+
+        .star-label.selected {
+            color: #ffc107;
+        }
+
+        .rating-container {
+            padding: 1rem;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            background-color: #f8f9fa;
+        }
+    </style>
+}

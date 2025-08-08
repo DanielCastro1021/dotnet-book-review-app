@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "dotnet-book-review-app", "dotnet-book-review-app.csproj", "{DF769D03-A303-BEE1-AED7-46C95C975F51}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DF769D03-A303-BEE1-AED7-46C95C975F51}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DF769D03-A303-BEE1-AED7-46C95C975F51}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DF769D03-A303-BEE1-AED7-46C95C975F51}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DF769D03-A303-BEE1-AED7-46C95C975F51}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {F42295BF-E56D-475C-A02F-52645F307105}
+	EndGlobalSection
+EndGlobal
